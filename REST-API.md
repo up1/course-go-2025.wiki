@@ -253,3 +253,81 @@ $docker compose down
 ```
 See log in docker 
 * Graceful shutdown
+
+## 4. Working with database
+* MySQL
+* [Driver for go](https://github.com/go-sql-driver/mysql)
+
+### Create database connection
+```
+package api
+
+import (
+	"database/sql"
+	"log"
+	"os"
+
+	_ "github.com/go-sql-driver/mysql"
+)
+
+const dbMaxIdleConns = 4
+const dbMaxConns = 100
+
+func NewDatabaseConnection() (*sql.DB, error) {
+	db, err := sql.Open("mysql", os.Getenv("DB_URL"))
+
+	if err != nil {
+		return nil, err
+	}
+
+	db.SetMaxOpenConns(dbMaxConns)
+	db.SetMaxIdleConns(dbMaxIdleConns)
+
+	if err := db.Ping(); err != nil {
+		log.Printf("Error pinging database: %v", err)
+		return nil, err
+	}
+	log.Println("Database connection established")
+
+	return db, nil
+}
+```
+
+### Edit file `docker-compose.yml`
+* Health check
+* Environment management
+
+```
+services:
+  api:
+    build: 
+      context: ./rest-api
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_URL=app:secret@tcp(db)/demo_db
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 2s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=secret
+      - MYSQL_DATABASE=demo_db
+      - MYSQL_USER=app
+      - MYSQL_PASSWORD=secret
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 2s
+```
