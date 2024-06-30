@@ -7,6 +7,9 @@
   * API testing
   * Handling testing
   * Unit testing
+* Working with Docker
+  * Dockerfile
+  * Docker compose
 * Working with database
 
 ## 0. Starter code
