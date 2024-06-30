@@ -216,7 +216,19 @@ CMD ["/api"]
 
 docker-compose.yml
 ```
-
+services:
+  api:
+    build: 
+      context: ./rest-api
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 2s
 ```
 
 ### Build image
@@ -224,10 +236,14 @@ docker-compose.yml
 $docker compose build api
 ```
 
-### Create container
+### Create container with health check
 ```
 $docker compose up -d api
 $docker compose ps
+NAME             IMAGE          COMMAND   SERVICE   CREATED         STATUS                   PORTS
+workshop-api-1   workshop-api   "/api"    api       8 seconds ago   Up 8 seconds (healthy)   0.0.0.0:8080->8080/tcp
+
+
 $docker compose logs --follow
 ```
 
