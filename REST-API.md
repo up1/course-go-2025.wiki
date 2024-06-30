@@ -178,3 +178,62 @@ func TestHealthEndpoint(t *testing.T) {
 	}
 }
 ```
+
+## 3. Working with Docker
+* Write Dockerfile to create an image
+  * [Multi-stages build](https://docs.docker.com/build/building/multi-stage/)
+  * [Dockerfile :: best practices](https://docs.docker.com/build/building/best-practices/)
+* Create docker-compose.yml
+  * Health check
+
+Dockerfile
+```
+FROM golang:1.22.4-alpine3.19 as builder
+
+# Create and change to the app directory.
+WORKDIR /app
+
+# Retrieve application dependencies.
+# This allows the container build to reuse cached dependencies.
+# Copy go mod and sum files
+COPY go.mod go.sum ./
+# Download all dependencies. Dependencies will be cached if the go.mod and go.sum files are not changed
+RUN go mod download
+
+# Copy local code to the container image.
+COPY . .
+
+# Build the binary.
+# -o myapp specifies the output name of the binary
+RUN CGO_ENABLED=0 GOOS=linux go build -v -o api
+
+FROM alpine:3.19
+# Copy the binary to the production image from the builder stage.
+COPY --from=builder /app/api /api
+EXPOSE 8080
+CMD ["/api"]
+```
+
+docker-compose.yml
+```
+
+```
+
+### Build image
+```
+$docker compose build api
+```
+
+### Create container
+```
+$docker compose up -d api
+$docker compose ps
+$docker compose logs --follow
+```
+
+### Delete all containers
+```
+$docker compose down
+```
+See log in docker 
+* Graceful shutdown
