@@ -9,6 +9,40 @@
   * Unit testing
 * Working with database
 
+## 0. Starter code
+```
+package main
+
+import (
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
+func main() {
+	handler := setupHandler()
+
+	server := &http.Server{
+		Addr:    ":8080",
+		Handler: handler,
+	}
+
+	server.ListenAndServe()
+}
+
+func setupHandler() *gin.Engine {
+	router := gin.New()
+
+	// This handler will match /health
+	router.GET("/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{
+			"message": "healthy",
+		})
+	})
+	return router
+}
+```
+
 ## 1. Working with Go gin
 * REST API
 * Gracefull shutdown
