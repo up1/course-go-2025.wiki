@@ -25,8 +25,15 @@ Response 500 => id =3
 ```
 
 ### Start with ChatGTP
+
+
 ```
 As Golang developer, i want to generate code of REST API that develop with go and gin framework from my requirement 
+```
+
+
+```
+Generate test case for GET /users/:id with success case, use testify package
 ```
 
 Let's Go !!
