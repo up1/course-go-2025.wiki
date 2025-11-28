@@ -1,1 +1,2 @@
-Welcome to the course-go-2024 wiki!
+# List of workshop
+* https://github.com/up1/demo-go-20251127
